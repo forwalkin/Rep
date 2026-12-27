@@ -1,0 +1,39 @@
+name: Python Build
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ -f pyproject.toml ]; then pip install .; fi
+
+      - name: Compilar codigo Python
+        run: python -m compileall -q .
+
+      - name: Executar testes
+        run: |
+          if [ -d tests ]; then
+            pip install pytest
+            python -m pytest
+          else
+            echo "Nenhuma pasta de testes encontrada"
+          fi
